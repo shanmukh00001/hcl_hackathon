@@ -1,0 +1,20 @@
+.venv/
+warehouse/
+output/
+__pycache__/
+.pytest_cache/
+.env
+build/
+# Power BI local files (PBIP): per-user settings and the data cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# generated
+docs/src/judge_guide.html
+# superseded documents (synthetic-data era), kept locally only
+docs/Demo_Script.pdf
+docs/Implementation_Guide.pdf
+docs/Presentation_Script_and_QA.pdf
+docs/demo_backup/
+docs/src/build_deck.js
+docs/src/gen_docs.py
+docs/src/script.json
