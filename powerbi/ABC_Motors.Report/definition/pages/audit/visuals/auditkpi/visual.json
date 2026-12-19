@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "auditkpi",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 1,
+    "height": 120,
+    "width": 1240,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Inserted"
+                }
+              },
+              "queryRef": "reconciliation.Rows Inserted",
+              "nativeQueryRef": "Rows Inserted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Updated"
+                }
+              },
+              "queryRef": "reconciliation.Rows Updated",
+              "nativeQueryRef": "Rows Updated"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Deleted"
+                }
+              },
+              "queryRef": "reconciliation.Rows Deleted",
+              "nativeQueryRef": "Rows Deleted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Stale Changes Ignored"
+                }
+              },
+              "queryRef": "reconciliation.Stale Changes Ignored",
+              "nativeQueryRef": "Stale Changes Ignored"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Quarantined"
+                }
+              },
+              "queryRef": "reconciliation.Rows Quarantined",
+              "nativeQueryRef": "Rows Quarantined"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Source Checks Failed"
+                }
+              },
+              "queryRef": "reconciliation.Source Checks Failed",
+              "nativeQueryRef": "Source Checks Failed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "Gold Checks"
+                }
+              },
+              "queryRef": "gold_reconciliation.Gold Checks",
+              "nativeQueryRef": "Gold Checks"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "Gold Checks Failed"
+                }
+              },
+              "queryRef": "gold_reconciliation.Gold Checks Failed",
+              "nativeQueryRef": "Gold Checks Failed"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

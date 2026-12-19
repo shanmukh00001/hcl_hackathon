@@ -1,0 +1,57 @@
+table watermark
+	lineageTag: b47af0aa-9873-5388-a8bc-a230b9fba8bf
+
+	column source
+		dataType: string
+		lineageTag: 07bd5ec4-0939-505a-8a56-04d3fdc82bb5
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_batch_id
+		dataType: string
+		lineageTag: 6ead4fc0-60e3-582d-a7f7-b36a028a9bce
+		summarizeBy: none
+		sourceColumn: last_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_change_ts
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fcc2f0c4-a839-51e5-b5c6-7538eaaab190
+		summarizeBy: none
+		sourceColumn: max_change_ts
+
+		variation Variation
+			isDefault
+			relationship: 794ca52a-82f0-4f00-b3cd-d768161bdb9e
+			defaultHierarchy: LocalDateTable_b3cfa8db-1330-4fa1-b543-80c047ae5fa2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 40bbafd1-f023-5e52-8543-5086486d7c4b
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		variation Variation
+			isDefault
+			relationship: 8b3ee054-00ed-4e07-bfca-5ed1df06c14f
+			defaultHierarchy: LocalDateTable_47fbb74b-8c5e-406c-8791-7181488aa9e2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition watermark = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT source, last_batch_id, max_change_ts, updated_at FROM abc_motors_dw.watermark")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

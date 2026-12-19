@@ -1,0 +1,157 @@
+table fact_production
+	lineageTag: a67b082d-e48a-5a31-89ca-1fc1fde7f7a9
+
+	measure 'Production Volume' = SUM ( fact_production[units_produced] )
+		formatString: #,0
+		lineageTag: ccb344d0-16fe-5d0f-b6d1-ab6db9e3fa64
+
+	measure 'Avg Manufacturing Hours' = DIVIDE ( SUM ( fact_production[actual_hours] ), [Production Volume] )
+		formatString: 0.00
+		lineageTag: 04218777-bdc5-55a5-a666-d4ede7e9d75b
+
+	measure 'Inspected Orders' = CALCULATE ( COUNTROWS ( fact_production ), fact_production[is_inspected] = TRUE () )
+		formatString: #,0
+		lineageTag: dfca9b76-634b-56e7-a196-3bdff40e5f20
+
+	measure 'Inspected Units' = CALCULATE ( SUM ( fact_production[units_produced] ), fact_production[is_inspected] = TRUE () )
+		formatString: #,0
+		lineageTag: 42673bc2-4039-5aba-8e63-35e5f355c3f7
+
+	measure 'First Pass Yield %' = DIVIDE ( CALCULATE ( SUM ( fact_production[first_pass_flag] ), fact_production[is_inspected] = TRUE () ), [Inspected Orders] )
+		formatString: 0.0%
+		lineageTag: b44385cf-9fcb-57bb-9979-a004cba5b389
+
+	measure 'Defects per 100 Vehicles' = 100 * DIVIDE ( SUM ( fact_production[defect_count] ), [Inspected Units] )
+		formatString: 0.0
+		lineageTag: 1d0dc56d-456b-5749-8e40-155dcc1c3737
+
+	measure 'Rework Hours per Vehicle' = DIVIDE ( SUM ( fact_production[rework_hours] ), [Inspected Units] )
+		formatString: 0.00
+		lineageTag: 2a86d7b8-6742-5203-adaa-572d42ab221c
+
+	column production_order_id
+		dataType: string
+		lineageTag: 485869dc-5d9f-5b80-8d04-1fc4fafd90b3
+		summarizeBy: none
+		sourceColumn: production_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vin
+		dataType: string
+		lineageTag: 52091541-d28e-50e5-bfef-c06ec5e33593
+		summarizeBy: none
+		sourceColumn: vin
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 6f79efee-218a-51d3-a4f2-4b18e01faf2e
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_key
+		dataType: int64
+		isHidden
+		lineageTag: ce58f3a3-ac7f-5570-a111-9f2b5b611f8a
+		summarizeBy: none
+		sourceColumn: vehicle_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column plant_key
+		dataType: int64
+		isHidden
+		lineageTag: e6e0abb1-cc4c-5d8e-968e-db969c67210e
+		summarizeBy: none
+		sourceColumn: plant_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_defect_key
+		dataType: int64
+		isHidden
+		lineageTag: dd210738-6a5b-5781-9cfc-da4e87298f86
+		summarizeBy: none
+		sourceColumn: primary_defect_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_produced
+		dataType: int64
+		lineageTag: 2f2dc72e-f460-5885-9e63-92a4fd6c6292
+		summarizeBy: sum
+		sourceColumn: units_produced
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_hours
+		dataType: double
+		lineageTag: 3c9d3eb9-d8fe-5655-a173-5b196702666d
+		summarizeBy: sum
+		sourceColumn: actual_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column standard_hours
+		dataType: double
+		lineageTag: 2bb26954-2723-5e61-8f6d-fb6d463b9659
+		summarizeBy: sum
+		sourceColumn: standard_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column rework_hours
+		dataType: double
+		lineageTag: e97fdc13-5183-5a13-9576-28091be2ef6f
+		summarizeBy: sum
+		sourceColumn: rework_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column defect_count
+		dataType: int64
+		lineageTag: 15db1612-6ff7-5a27-ae4d-7aa3d3674594
+		summarizeBy: sum
+		sourceColumn: defect_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_pass_flag
+		dataType: int64
+		lineageTag: 74a4b7c6-ae48-5b9e-87b2-3e5b7197eb2e
+		summarizeBy: none
+		sourceColumn: first_pass_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_inspected
+		dataType: boolean
+		lineageTag: 3a1f9bc3-25eb-52cc-b19c-9461b0683cb1
+		summarizeBy: none
+		sourceColumn: is_inspected
+
+		annotation SummarizationSetBy = Automatic
+
+	column cycle_time_hours
+		dataType: double
+		lineageTag: c465facb-0794-5441-a314-0f005af55662
+		summarizeBy: sum
+		sourceColumn: cycle_time_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_production = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT production_order_id, vin, date_key, vehicle_key, plant_key, primary_defect_key, units_produced, actual_hours, standard_hours, rework_hours, defect_count, first_pass_flag, is_inspected, cycle_time_hours FROM abc_motors_dw.fact_production")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

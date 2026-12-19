@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "goldchecks",
+  "position": {
+    "x": 540,
+    "y": 155,
+    "z": 3,
+    "height": 270,
+    "width": 720,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "batch_id"
+                }
+              },
+              "queryRef": "gold_reconciliation.batch_id",
+              "nativeQueryRef": "batch_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "check_name"
+                }
+              },
+              "queryRef": "gold_reconciliation.check_name",
+              "nativeQueryRef": "check_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "expected"
+                }
+              },
+              "queryRef": "gold_reconciliation.expected",
+              "nativeQueryRef": "expected"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "actual"
+                }
+              },
+              "queryRef": "gold_reconciliation.actual",
+              "nativeQueryRef": "actual"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_reconciliation"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "gold_reconciliation.status",
+              "nativeQueryRef": "status"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Silver-to-gold reconciliation checks'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

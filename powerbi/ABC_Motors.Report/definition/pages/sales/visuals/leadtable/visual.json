@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "leadtable",
+  "position": {
+    "x": 20,
+    "y": 370,
+    "z": 3,
+    "height": 330,
+    "width": 610,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_lead_time"
+                    }
+                  },
+                  "Property": "vin"
+                }
+              },
+              "queryRef": "v_lead_time.vin",
+              "nativeQueryRef": "vin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_lead_time"
+                    }
+                  },
+                  "Property": "model_name"
+                }
+              },
+              "queryRef": "v_lead_time.model_name",
+              "nativeQueryRef": "model_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_lead_time"
+                    }
+                  },
+                  "Property": "lead_time_days"
+                }
+              },
+              "queryRef": "v_lead_time.lead_time_days",
+              "nativeQueryRef": "lead_time_days"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Production-to-sale lead time (days)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

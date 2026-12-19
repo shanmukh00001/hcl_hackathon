@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "kpisales",
+  "position": {
+    "x": 20,
+    "y": 165,
+    "z": 2,
+    "height": 130,
+    "width": 1240,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Vehicles Sold"
+                }
+              },
+              "queryRef": "fact_sales.Vehicles Sold",
+              "nativeQueryRef": "Vehicles Sold"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Net Revenue INR"
+                }
+              },
+              "queryRef": "fact_sales.Net Revenue INR",
+              "nativeQueryRef": "Net Revenue INR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Avg Selling Price INR"
+                }
+              },
+              "queryRef": "fact_sales.Avg Selling Price INR",
+              "nativeQueryRef": "Avg Selling Price INR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Discount Rate %"
+                }
+              },
+              "queryRef": "fact_sales.Discount Rate %",
+              "nativeQueryRef": "Discount Rate %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_lead_time"
+                    }
+                  },
+                  "Property": "Avg Lead Time Days"
+                }
+              },
+              "queryRef": "v_lead_time.Avg Lead Time Days",
+              "nativeQueryRef": "Avg Lead Time Days"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

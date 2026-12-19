@@ -1,0 +1,77 @@
+table dim_vehicle
+	lineageTag: 59ab3113-2a89-5345-8df7-52d6d5ee0bb8
+
+	column vehicle_key
+		dataType: int64
+		lineageTag: 00abd641-76f9-5821-9869-94d8f84cd122
+		summarizeBy: none
+		sourceColumn: vehicle_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vin
+		dataType: string
+		lineageTag: 66948135-bb63-5f3d-b6ed-242deb5b25df
+		summarizeBy: none
+		sourceColumn: vin
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_code
+		dataType: string
+		lineageTag: 696731fc-b02d-5384-936c-c4c7628cd299
+		summarizeBy: none
+		sourceColumn: model_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_name
+		dataType: string
+		lineageTag: 1d6a2f3b-1875-5823-8620-2f0ca35899c4
+		summarizeBy: none
+		sourceColumn: model_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column variant
+		dataType: string
+		lineageTag: a7ca0034-326e-5b15-a5c0-d5bf163ad646
+		summarizeBy: none
+		sourceColumn: variant
+
+		annotation SummarizationSetBy = Automatic
+
+	column engine_type
+		dataType: string
+		lineageTag: 12971926-957e-5119-9132-70cde0d64e32
+		summarizeBy: none
+		sourceColumn: engine_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column fuel_type
+		dataType: string
+		lineageTag: 84b19270-d6ea-517c-93e7-eb71f4e59543
+		summarizeBy: none
+		sourceColumn: fuel_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_year
+		dataType: int64
+		lineageTag: 859f1569-1973-52d1-a7f2-ababbaa26bf7
+		summarizeBy: none
+		sourceColumn: model_year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vehicle = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT vehicle_key, vin, model_code, model_name, variant, engine_type, fuel_type, model_year FROM abc_motors_dw.dim_vehicle")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

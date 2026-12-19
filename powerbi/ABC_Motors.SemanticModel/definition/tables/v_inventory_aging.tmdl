@@ -1,0 +1,81 @@
+table v_inventory_aging
+	lineageTag: 01d33d73-9405-525e-9c3c-f28b4a9e829f
+
+	measure 'Vehicles in Stock' = COUNTROWS ( v_inventory_aging )
+		formatString: #,0
+		lineageTag: a32f17f3-1371-5734-b086-6fe28426d1a3
+
+	column vin
+		dataType: string
+		lineageTag: a5cdf5e6-7de4-54c0-96f4-39d73be85b40
+		summarizeBy: none
+		sourceColumn: vin
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_name
+		dataType: string
+		lineageTag: ac5273d9-887d-51b7-8c7d-7fc810b2b50a
+		summarizeBy: none
+		sourceColumn: model_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column plant_code
+		dataType: string
+		lineageTag: d1618f35-ede2-556a-8303-e6a56b4850e5
+		summarizeBy: none
+		sourceColumn: plant_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column completion_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 40eebe7a-c3aa-5aa9-a760-4e0494a7c45a
+		summarizeBy: none
+		sourceColumn: completion_date
+
+		variation Variation
+			isDefault
+			relationship: 74895a6c-21cf-4c9d-a585-03170e390d07
+			defaultHierarchy: LocalDateTable_da45396f-770f-49b4-bb94-013c61a8ba29.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 70092ea7-a599-53e4-95f9-98e7ab3bf354
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		variation Variation
+			isDefault
+			relationship: dace1c46-d030-4180-8f2c-86894414a64c
+			defaultHierarchy: LocalDateTable_3d4ce02a-9b83-4034-bd3b-fcafe14efb3b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_in_stock
+		dataType: int64
+		lineageTag: 4b845e6e-9775-573c-9a60-c5198158491e
+		summarizeBy: sum
+		sourceColumn: days_in_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_inventory_aging = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT vin, model_name, plant_code, completion_date, as_of_date, days_in_stock FROM abc_motors_dw.v_inventory_aging")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

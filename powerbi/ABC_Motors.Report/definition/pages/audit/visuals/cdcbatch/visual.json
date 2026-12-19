@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "cdcbatch",
+  "position": {
+    "x": 20,
+    "y": 155,
+    "z": 2,
+    "height": 270,
+    "width": 500,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "batch_id"
+                }
+              },
+              "queryRef": "reconciliation.batch_id",
+              "nativeQueryRef": "batch_id",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Inserted"
+                }
+              },
+              "queryRef": "reconciliation.Rows Inserted",
+              "nativeQueryRef": "Rows Inserted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Updated"
+                }
+              },
+              "queryRef": "reconciliation.Rows Updated",
+              "nativeQueryRef": "Rows Updated"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Rows Deleted"
+                }
+              },
+              "queryRef": "reconciliation.Rows Deleted",
+              "nativeQueryRef": "Rows Deleted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "Stale Changes Ignored"
+                }
+              },
+              "queryRef": "reconciliation.Stale Changes Ignored",
+              "nativeQueryRef": "Stale Changes Ignored"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Day-over-day CDC: inserted / updated / deleted / stale'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

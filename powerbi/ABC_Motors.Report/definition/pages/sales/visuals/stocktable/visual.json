@@ -1,0 +1,102 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "stocktable",
+  "position": {
+    "x": 650,
+    "y": 370,
+    "z": 4,
+    "height": 330,
+    "width": 610,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_inventory_aging"
+                    }
+                  },
+                  "Property": "vin"
+                }
+              },
+              "queryRef": "v_inventory_aging.vin",
+              "nativeQueryRef": "vin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_inventory_aging"
+                    }
+                  },
+                  "Property": "model_name"
+                }
+              },
+              "queryRef": "v_inventory_aging.model_name",
+              "nativeQueryRef": "model_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_inventory_aging"
+                    }
+                  },
+                  "Property": "plant_code"
+                }
+              },
+              "queryRef": "v_inventory_aging.plant_code",
+              "nativeQueryRef": "plant_code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_inventory_aging"
+                    }
+                  },
+                  "Property": "days_in_stock"
+                }
+              },
+              "queryRef": "v_inventory_aging.days_in_stock",
+              "nativeQueryRef": "days_in_stock"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Vehicles in stock (built, not sold)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

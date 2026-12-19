@@ -1,0 +1,171 @@
+table reconciliation
+	lineageTag: b36175bd-5419-5fe4-a446-30819444ae21
+
+	measure 'Rows Inserted' = SUM ( reconciliation[inserted] )
+		formatString: #,0
+		lineageTag: aa4218b7-7bf8-5733-804b-cf5a661dbe27
+
+	measure 'Rows Updated' = SUM ( reconciliation[updated] )
+		formatString: #,0
+		lineageTag: 797661ff-cf26-5f52-9768-0139bd112c31
+
+	measure 'Rows Deleted' = SUM ( reconciliation[deleted] )
+		formatString: #,0
+		lineageTag: 56ed8b4d-9fe9-5386-9e42-cb08e9d90af9
+
+	measure 'Stale Changes Ignored' = SUM ( reconciliation[stale] )
+		formatString: #,0
+		lineageTag: 1f54c326-84c1-5fb9-88eb-22db482d94fa
+
+	measure 'Rows Quarantined' = SUM ( reconciliation[rejected] ) + SUM ( reconciliation[duplicates] )
+		formatString: #,0
+		lineageTag: f433f2f3-57f4-5863-84dd-64a98949369c
+
+	measure 'Source Checks Failed' = CALCULATE ( COUNTROWS ( reconciliation ), reconciliation[status] <> "PASS" ) + 0
+		formatString: #,0
+		lineageTag: 02f68592-b97f-5c34-860d-91d6567f0137
+
+	column batch_id
+		dataType: string
+		lineageTag: 40b708f4-9d32-5b27-af3c-637c81fd15cc
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: f672854d-1dc9-5563-a635-faacfe6d2473
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column file_rows
+		dataType: int64
+		lineageTag: c8df89c8-3c6e-593f-a618-1b2a88f8adb7
+		summarizeBy: sum
+		sourceColumn: file_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column bronze_rows
+		dataType: int64
+		lineageTag: f80f7b33-f5c2-5072-a269-eee300221777
+		summarizeBy: sum
+		sourceColumn: bronze_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column duplicates
+		dataType: int64
+		lineageTag: 2e25d7f7-62f6-518e-a8ea-0863145b227e
+		summarizeBy: sum
+		sourceColumn: duplicates
+
+		annotation SummarizationSetBy = Automatic
+
+	column rejected
+		dataType: int64
+		lineageTag: 55ba4760-f23a-5b8e-8c7b-0f3781885cbf
+		summarizeBy: sum
+		sourceColumn: rejected
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid
+		dataType: int64
+		lineageTag: e8db8c20-2689-5fcc-9d1d-c74032565810
+		summarizeBy: sum
+		sourceColumn: valid
+
+		annotation SummarizationSetBy = Automatic
+
+	column superseded
+		dataType: int64
+		lineageTag: 7aeeacf8-c9e5-5630-87a6-95ea49d3352c
+		summarizeBy: sum
+		sourceColumn: superseded
+
+		annotation SummarizationSetBy = Automatic
+
+	column stale
+		dataType: int64
+		lineageTag: dc871149-0714-5823-8210-f77fde4f86d1
+		summarizeBy: sum
+		sourceColumn: stale
+
+		annotation SummarizationSetBy = Automatic
+
+	column inserted
+		dataType: int64
+		lineageTag: 03b27b4b-36c8-5b65-9c52-201ea4c9a207
+		summarizeBy: sum
+		sourceColumn: inserted
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated
+		dataType: int64
+		lineageTag: 4a22ab34-cd10-5ffd-b2f0-d14432521a86
+		summarizeBy: sum
+		sourceColumn: updated
+
+		annotation SummarizationSetBy = Automatic
+
+	column deleted
+		dataType: int64
+		lineageTag: da9176ac-bcbf-5500-8160-a46625f2dd0b
+		summarizeBy: sum
+		sourceColumn: deleted
+
+		annotation SummarizationSetBy = Automatic
+
+	column unchanged
+		dataType: int64
+		lineageTag: 726707d7-7e3a-54c6-bb5a-c8d961ddcbf1
+		summarizeBy: sum
+		sourceColumn: unchanged
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 0729bc5b-7b3b-538e-b542-92aa3f677659
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_id
+		dataType: string
+		lineageTag: 32df51a6-51aa-5394-9d18-5a0de91a8399
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column loaded_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d802b404-c8a2-52ff-840b-bafa79316a72
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+		variation Variation
+			isDefault
+			relationship: 76fcfc78-6a35-4e7c-ab16-583a4f8f48f1
+			defaultHierarchy: LocalDateTable_df57408f-2963-42db-9eca-0532b177d3a6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition reconciliation = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT batch_id, source, file_rows, bronze_rows, duplicates, rejected, valid, superseded, stale, inserted, updated, deleted, unchanged, status, run_id, loaded_at FROM abc_motors_dw.reconciliation")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

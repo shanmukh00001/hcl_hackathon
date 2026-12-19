@@ -1,0 +1,53 @@
+table dim_defect
+	lineageTag: aa96c278-17bd-5d62-b1e1-12c7482e7741
+
+	column defect_key
+		dataType: int64
+		lineageTag: 1bf13dda-9092-501c-90e9-4a1672f656cf
+		summarizeBy: none
+		sourceColumn: defect_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column defect_code
+		dataType: string
+		lineageTag: 9691d950-5f3e-53c3-91c4-8e95891ea6f0
+		summarizeBy: none
+		sourceColumn: defect_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column defect_category
+		dataType: string
+		lineageTag: d59837ca-8d44-5aa3-9848-90b8bd7df756
+		summarizeBy: none
+		sourceColumn: defect_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: c6eb7f2b-b3ac-5680-a142-0fb2fec74e3e
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column defect_description
+		dataType: string
+		lineageTag: 9b853c68-7bc0-5862-97cb-c8f7d74421cc
+		summarizeBy: none
+		sourceColumn: defect_description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_defect = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT defect_key, defect_code, defect_category, severity, defect_description FROM abc_motors_dw.dim_defect")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

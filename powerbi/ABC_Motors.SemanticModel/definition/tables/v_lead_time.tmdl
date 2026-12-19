@@ -1,0 +1,73 @@
+table v_lead_time
+	lineageTag: c27d0ed6-33bf-5711-a4cd-3b85d84fe202
+
+	measure 'Avg Lead Time Days' = AVERAGE ( v_lead_time[lead_time_days] )
+		formatString: 0.0
+		lineageTag: 187d3e90-a21f-535d-972b-2e200a0bacad
+
+	column vin
+		dataType: string
+		lineageTag: 86c3c57d-a1df-5cd0-b571-e16d7c3d5a41
+		summarizeBy: none
+		sourceColumn: vin
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_name
+		dataType: string
+		lineageTag: c1e5be54-8a28-5202-8939-ee00a22df546
+		summarizeBy: none
+		sourceColumn: model_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column completion_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 33d76ae3-4772-5a49-b49d-4377c333ef63
+		summarizeBy: none
+		sourceColumn: completion_date
+
+		variation Variation
+			isDefault
+			relationship: f38eca3b-a9e1-4a0f-9e3b-b1dd087c3ce7
+			defaultHierarchy: LocalDateTable_a802d820-dfdf-4d9f-b145-17f3948a2f62.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column first_invoice_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 21464312-99f8-57d3-b4dc-75f765e1e2d5
+		summarizeBy: none
+		sourceColumn: first_invoice_date
+
+		variation Variation
+			isDefault
+			relationship: f6eab091-817a-455e-b53b-0c490ef09855
+			defaultHierarchy: LocalDateTable_1415c041-054c-4009-86b0-66fa828d1ab2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lead_time_days
+		dataType: int64
+		lineageTag: f588024a-bad3-59cb-9ccd-fbc93520af47
+		summarizeBy: sum
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_lead_time = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT vin, model_name, completion_date, first_invoice_date, lead_time_days FROM abc_motors_dw.v_lead_time")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
