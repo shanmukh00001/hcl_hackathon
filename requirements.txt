@@ -1,0 +1,2 @@
+duckdb==2.0.1  # same version as the Glue job (--additional-python-modules)
+pytest>=8.0

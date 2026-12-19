@@ -1,0 +1,3 @@
+defect_code,defect_category,severity,defect_description
+NONE,None,None,No defect
+PAINT,Paint,Not supplied,Paint defect
