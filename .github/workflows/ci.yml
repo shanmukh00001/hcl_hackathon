@@ -20,7 +20,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Compile every Python file
         run: |
-          dirs=$(for d in pipeline scripts powerbi docs/src tests; do [ -d "$d" ] && echo "$d"; done)
+          dirs=$(for d in pipeline scripts powerbi docs/src tests; do if [ -d "$d" ]; then echo "$d"; fi; done)
           python -m compileall -q $dirs
       - name: Run the pipeline end to end (DAY1, DAY2, DAY3)
         if: hashFiles('pipeline/run.py') != ''
