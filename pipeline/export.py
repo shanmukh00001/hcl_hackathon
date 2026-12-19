@@ -5,10 +5,10 @@ from pathlib import Path
 
 import duckdb
 
-GOLD_TABLES = ["dim_date", "dim_vehicle", "dim_plant", "dim_dealer", "dim_defect", "fact_production", "fact_sales"]
-KPI_VIEWS = ["v_kpi_summary", "v_kpi_production", "v_kpi_sales", "v_lead_time", "v_inventory_aging"]
-AUDIT_TABLES = ["reconciliation", "gold_reconciliation", "quarantine", "schema_change", "etl_run", "watermark"]
-ATHENA_TYPES = {"INTEGER": "int", "BIGINT": "bigint", "DOUBLE": "double", "BOOLEAN": "boolean", "DATE": "date",
+GOLD_TABLES = ["dim_date", "dim_vehicle", "dim_plant", "dim_dealer", "dim_defect", "fact_production", "fact_sales"]  # the 5 dimensions + 2 facts, written as Parquet
+KPI_VIEWS = ["v_kpi_summary", "v_kpi_production", "v_kpi_sales", "v_lead_time", "v_inventory_aging"]  # KPI views, written as CSV
+AUDIT_TABLES = ["reconciliation", "gold_reconciliation", "quarantine", "schema_change", "etl_run", "watermark"]  # audit tables: CSV here, Parquet in the Glue job
+ATHENA_TYPES = {"INTEGER": "int", "BIGINT": "bigint", "DOUBLE": "double", "BOOLEAN": "boolean", "DATE": "date",  # DuckDB type -> Athena type, for the DDL file
                 "VARCHAR": "string", "TIMESTAMP": "timestamp"}
 
 
@@ -16,7 +16,7 @@ def _athena_type(t: str) -> str:
     return t.lower() if t.startswith("DECIMAL") else ATHENA_TYPES.get(t, "string")
 
 
-def publish(con: duckdb.DuckDBPyConnection, out: Path) -> None:
+def publish(con: duckdb.DuckDBPyConnection, out: Path) -> None:  # write every output file for this run
     for sub in ("gold", "kpi", "audit"):
         (out / sub).mkdir(parents=True, exist_ok=True)
     ddl = ["-- Athena DDL for the gold Parquet files. Upload output/gold/<table>/ to s3://<bucket>/carmfg/gold/<table>/ first.",
@@ -24,17 +24,17 @@ def publish(con: duckdb.DuckDBPyConnection, out: Path) -> None:
     for t in GOLD_TABLES:
         folder = out / "gold" / t
         folder.mkdir(exist_ok=True)
-        con.execute(f"COPY gold.{t} TO '{(folder / f'{t}.parquet').as_posix()}' (FORMAT parquet)")
+        con.execute(f"COPY gold.{t} TO '{(folder / f'{t}.parquet').as_posix()}' (FORMAT parquet)")  # one Parquet file in its own folder per table
         cols = con.execute(f"DESCRIBE gold.{t}").fetchall()
         body = ",\n  ".join(f"`{c[0]}` {_athena_type(c[1])}" for c in cols)
         ddl.append(f"CREATE EXTERNAL TABLE IF NOT EXISTS carmfg_gold.{t} (\n  {body})\n"
                    f"STORED AS PARQUET LOCATION 's3://<bucket>/carmfg/gold/{t}/';")
-    (out / "athena_ddl.sql").write_text("\n\n".join(ddl) + "\n", encoding="utf-8")
+    (out / "athena_ddl.sql").write_text("\n\n".join(ddl) + "\n", encoding="utf-8")  # CREATE EXTERNAL TABLE statements (a test checks this file)
     for v in KPI_VIEWS:
         con.execute(f"COPY (SELECT * FROM gold.{v}) TO '{(out / 'kpi' / f'{v}.csv').as_posix()}' (HEADER)")
     for t in AUDIT_TABLES:
         con.execute(f"COPY (SELECT * FROM audit.{t}) TO '{(out / 'audit' / f'{t}.csv').as_posix()}' (HEADER)")
-    (out / "run_report.html").write_text(report_html(con), encoding="utf-8")
+    (out / "run_report.html").write_text(report_html(con), encoding="utf-8")  # one-page HTML summary (demo fallback)
 
 
 def _table(con, title: str, sql: str) -> str:
@@ -45,7 +45,7 @@ def _table(con, title: str, sql: str) -> str:
     return f"<h2>{html.escape(title)}</h2><table><tr>{head}</tr>{rows}</table>"
 
 
-def report_html(con) -> str:
+def report_html(con) -> str:  # build the HTML report from the KPI and audit tables
     sections = [
         _table(con, "Headline KPIs", "SELECT * FROM gold.v_kpi_summary"),
         _table(con, "Production KPIs by plant", """SELECT p.plant_name, sum(f.units_produced) AS production_volume,

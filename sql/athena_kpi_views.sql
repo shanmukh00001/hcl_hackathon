@@ -6,7 +6,7 @@ CREATE OR REPLACE VIEW abc_motors_dw.v_kpi_production AS
 SELECT d.full_date, d.year, d.month, p.plant_code, p.plant_name, v.model_code, v.model_name,
        sum(f.units_produced)                                                     AS production_volume,
        round(sum(f.actual_hours) / nullif(sum(f.units_produced), 0), 2)          AS avg_manufacturing_hours,
-       round(100.0 * sum(f.first_pass_flag) / nullif(count(*) FILTER (WHERE f.is_inspected), 0), 2)
+       round(100.0 * sum(f.first_pass_flag) / nullif(count(*) FILTER (WHERE f.is_inspected), 0), 2)  -- first-pass cars / inspected orders
                                                                                  AS first_pass_yield_pct,
        round(100.0 * sum(f.defect_count) / nullif(sum(f.units_produced) FILTER (WHERE f.is_inspected), 0), 2)
                                                                                  AS defects_per_100_vehicles,
@@ -39,10 +39,10 @@ CREATE OR REPLACE VIEW abc_motors_dw.v_lead_time AS
 WITH first_sale AS (
     SELECT f.vehicle_key, min(d.full_date) AS first_invoice_date
     FROM abc_motors_dw.fact_sales f JOIN abc_motors_dw.dim_date d ON d.date_key = f.date_key
-    WHERE f.units_sold > 0 AND f.vehicle_key <> -1
+    WHERE f.units_sold > 0 AND f.vehicle_key <> -1  -- positive sales of known cars only
     GROUP BY f.vehicle_key)
 SELECT v.vin, v.model_name, pd.full_date AS completion_date, s.first_invoice_date,
-       date_diff('day', pd.full_date, s.first_invoice_date) AS lead_time_days
+       date_diff('day', pd.full_date, s.first_invoice_date) AS lead_time_days  -- days from completion to first invoice
 FROM first_sale s
 JOIN abc_motors_dw.fact_production p ON p.vehicle_key = s.vehicle_key
 JOIN abc_motors_dw.dim_date pd ON pd.date_key = p.date_key
@@ -61,7 +61,7 @@ JOIN abc_motors_dw.dim_plant pl ON pl.plant_key = f.plant_key
 JOIN abc_motors_dw.dim_date d ON d.date_key = f.date_key
 CROSS JOIN as_of a
 LEFT JOIN net_sold n ON n.vehicle_key = f.vehicle_key
-WHERE coalesce(n.units, 0) <= 0;
+WHERE coalesce(n.units, 0) <= 0;  -- built but not sold (or sale deleted)
 
 -- one row: the 10 headline KPIs from the brief + lead time, stock and the FPY sample size
 CREATE OR REPLACE VIEW abc_motors_dw.v_kpi_summary AS

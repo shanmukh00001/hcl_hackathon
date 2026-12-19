@@ -15,7 +15,7 @@ sources:   # organisers' files in data/landing/<DAY>/, seeds in data/reference/
   defect_codes:          {file: data/reference/defect_codes.csv, type: "our seed (not supplied): NONE, PAINT", key: [defect_code]}
   fx_rates:              {file: data/reference/fx_rates.csv, type: "our seed (not supplied): INR = 1", key: [currency]}
 
-flow:
+flow:  # what each step reads, writes and checks
   - step: bronze
     code: pipeline/bronze.py
     reads: landing files

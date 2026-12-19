@@ -5,7 +5,7 @@ CREATE OR REPLACE VIEW gold.v_kpi_production AS
 SELECT d.full_date, d.year, d.month, p.plant_code, p.plant_name, v.model_code, v.model_name,
        sum(f.units_produced)                                                     AS production_volume,
        round(sum(f.actual_hours) / nullif(sum(f.units_produced), 0), 2)          AS avg_manufacturing_hours,
-       round(100.0 * sum(f.first_pass_flag) / nullif(count(*) FILTER (WHERE f.is_inspected), 0), 2)
+       round(100.0 * sum(f.first_pass_flag) / nullif(count(*) FILTER (WHERE f.is_inspected), 0), 2)  -- first-pass cars / inspected orders
                                                                                  AS first_pass_yield_pct,
        -- quality rates use inspected units only: orders without quality data are unknown, not defect-free
        round(100.0 * sum(f.defect_count) / nullif(sum(f.units_produced) FILTER (WHERE f.is_inspected), 0), 2)
@@ -25,7 +25,7 @@ CREATE OR REPLACE VIEW gold.v_kpi_sales AS
 SELECT d.year, d.month, v.model_code, v.model_name, dl.dealer_code, dl.dealer_name, dl.region,
        sum(f.units_sold)                                                        AS total_vehicles_sold,
        sum(f.net_sales_amount)                                                  AS net_revenue_inr,
-       round(sum(f.net_sales_amount) FILTER (WHERE f.units_sold > 0)
+       round(sum(f.net_sales_amount) FILTER (WHERE f.units_sold > 0)  -- returns (negative sales) left out of ASP
              / nullif(sum(f.units_sold) FILTER (WHERE f.units_sold > 0), 0), 2) AS avg_selling_price_inr,
        round(100.0 * sum(f.discount_amount) / nullif(sum(f.gross_amount), 0), 2) AS discount_rate_pct,
        round(100.0 * sum(f.net_sales_amount) / nullif(sum(f.gross_amount), 0), 2) AS sales_realization_pct
@@ -40,10 +40,10 @@ CREATE OR REPLACE VIEW gold.v_lead_time AS
 WITH first_sale AS (
     SELECT f.vehicle_key, min(d.full_date) AS first_invoice_date
     FROM gold.fact_sales f JOIN gold.dim_date d ON d.date_key = f.date_key
-    WHERE f.units_sold > 0 AND f.vehicle_key <> -1
+    WHERE f.units_sold > 0 AND f.vehicle_key <> -1  -- positive sales of known cars only
     GROUP BY f.vehicle_key)
 SELECT v.vin, v.model_name, pd.full_date AS completion_date, s.first_invoice_date,
-       date_diff('day', pd.full_date, s.first_invoice_date) AS lead_time_days
+       date_diff('day', pd.full_date, s.first_invoice_date) AS lead_time_days  -- days from completion to first invoice
 FROM first_sale s
 JOIN gold.fact_production p ON p.vehicle_key = s.vehicle_key
 JOIN gold.dim_date pd ON pd.date_key = p.date_key
@@ -52,7 +52,7 @@ JOIN gold.dim_vehicle v ON v.vehicle_key = s.vehicle_key;
 -- Inventory ageing proxy: completed vehicles whose net units sold is <= 0, aged to the latest data date
 CREATE OR REPLACE VIEW gold.v_inventory_aging AS
 WITH net_sold AS (SELECT vehicle_key, sum(units_sold) AS units FROM gold.fact_sales GROUP BY vehicle_key),
-     as_of AS (SELECT max(d.full_date) AS as_of_date FROM gold.fact_production f JOIN gold.dim_date d USING (date_key))
+     as_of AS (SELECT max(d.full_date) AS as_of_date FROM gold.fact_production f JOIN gold.dim_date d USING (date_key))  -- latest completion date = today for this data
 SELECT v.vin, v.model_name, pl.plant_code, d.full_date AS completion_date, a.as_of_date,
        date_diff('day', d.full_date, a.as_of_date) AS days_in_stock
 FROM gold.fact_production f
@@ -61,7 +61,7 @@ JOIN gold.dim_plant pl ON pl.plant_key = f.plant_key
 JOIN gold.dim_date d ON d.date_key = f.date_key
 CROSS JOIN as_of a
 LEFT JOIN net_sold n ON n.vehicle_key = f.vehicle_key
-WHERE coalesce(n.units, 0) <= 0;
+WHERE coalesce(n.units, 0) <= 0;  -- built but not sold (or sale deleted)
 
 -- One-row headline KPIs for the dashboard cards
 CREATE OR REPLACE VIEW gold.v_kpi_summary AS

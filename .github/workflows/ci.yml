@@ -1,12 +1,12 @@
 name: CI
 
 on:
-  pull_request:
+  pull_request:  # CI runs on every pull request
   push:
-    branches: [main]
+    branches: [main]  # and every push to main
 
 permissions:
-  contents: read
+  contents: read  # read-only token
 
 jobs:
   test:
@@ -15,16 +15,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12"  # same Python as the local .venv
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt  # duckdb 2.0.1 + pytest
       - name: Compile every Python file
         run: |
-          dirs=$(for d in pipeline scripts powerbi docs/src tests; do if [ -d "$d" ]; then echo "$d"; fi; done)
+          dirs=$(for d in pipeline scripts powerbi docs/src tests; do if [ -d "$d" ]; then echo "$d"; fi; done)  # only folders that exist
           python -m compileall -q $dirs
       - name: Run the pipeline end to end (DAY1, DAY2, DAY3)
-        if: hashFiles('pipeline/run.py') != ''
+        if: hashFiles('pipeline/run.py') != ''  # skipped until run.py exists
         run: python -m pipeline.run
       - name: Tests
-        if: hashFiles('tests/*.py') != ''
+        if: hashFiles('tests/*.py') != ''  # skipped until tests exist
         run: python -m pytest -q

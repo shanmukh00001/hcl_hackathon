@@ -10,11 +10,11 @@ import shutil
 import uuid
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent  # the powerbi/ folder
 NAME = "ABC_Motors"
-DB = "abc_motors_dw"
-CONN = "dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/"
-NS = uuid.UUID("6f1c2d3e-0000-4000-8000-abc000000001")
+DB = "abc_motors_dw"  # Athena database made by the Glue crawler
+CONN = "dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/"  # ODBC DSN + where Athena writes results
+NS = uuid.UUID("6f1c2d3e-0000-4000-8000-abc000000001")  # fixed namespace: generated IDs stay the same on every build
 
 # table -> [(column, tmdl dataType)], from the Glue catalog (internal _row_hash/_batch_id left out)
 TABLES = {
@@ -48,10 +48,10 @@ TABLES = {
                             ("status", "string")],
     "watermark": [("source", "string"), ("last_batch_id", "string"), ("max_change_ts", "dateTime"), ("updated_at", "dateTime")],
 }
-KEYS = {"date_key", "vehicle_key", "plant_key", "dealer_key", "defect_key", "primary_defect_key", "line_no", "month", "year", "day",
+KEYS = {"date_key", "vehicle_key", "plant_key", "dealer_key", "defect_key", "primary_defect_key", "line_no", "month", "year", "day",  # whole numbers Power BI must not sum
         "quarter", "week", "model_year", "capacity", "first_pass_flag"}
 
-INSP = "fact_production[is_inspected] = TRUE ()"
+INSP = "fact_production[is_inspected] = TRUE ()"  # filter: inspected orders only (Option A)
 # Same formulas as sql/athena_kpi_views.sql (quality KPIs only over inspected orders: Option A)
 MEASURES = {
     "fact_production": [
@@ -85,13 +85,13 @@ MEASURES = {
         ("Gold Checks Failed", 'CALCULATE ( COUNTROWS ( gold_reconciliation ), gold_reconciliation[status] <> "PASS" ) + 0', "#,0"),
     ],
 }
-RELS = [("fact_production", "date_key", "dim_date", "date_key"), ("fact_production", "vehicle_key", "dim_vehicle", "vehicle_key"),
+RELS = [("fact_production", "date_key", "dim_date", "date_key"), ("fact_production", "vehicle_key", "dim_vehicle", "vehicle_key"),  # 7 relationships: fact key -> dimension key
         ("fact_production", "plant_key", "dim_plant", "plant_key"), ("fact_production", "primary_defect_key", "dim_defect", "defect_key"),
         ("fact_sales", "date_key", "dim_date", "date_key"), ("fact_sales", "vehicle_key", "dim_vehicle", "vehicle_key"),
         ("fact_sales", "dealer_key", "dim_dealer", "dealer_key")]
 
 
-def gid(*parts):
+def gid(*parts):  # stable ID from a name
     return str(uuid.uuid5(NS, "/".join(parts)))
 
 
@@ -99,13 +99,13 @@ def q(name):  # TMDL object name quoting
     return f"'{name}'" if not name.replace("_", "").isalnum() else name
 
 
-def table_tmdl(t, cols):
+def table_tmdl(t, cols):  # TMDL text for one table: measures, columns, Athena query
     out = [f"table {t}", f"\tlineageTag: {gid(t)}", ""]
     for m, expr, fmt in MEASURES.get(t, []):
         out += [f"\tmeasure {q(m)} = {expr}", f"\t\tformatString: {fmt}", f"\t\tlineageTag: {gid(t, m)}", ""]
     for c, dt in cols:
-        hidden = c.endswith("_key") and t.startswith("fact")
-        summ = "sum" if dt in ("double", "decimal") or (dt == "int64" and c not in KEYS) else "none"
+        hidden = c.endswith("_key") and t.startswith("fact")  # hide raw keys on the facts
+        summ = "sum" if dt in ("double", "decimal") or (dt == "int64" and c not in KEYS) else "none"  # numbers sum by default, keys never
         out += [f"\tcolumn {c}", f"\t\tdataType: {dt}"]
         if dt == "dateTime":
             out.append("\t\tformatString: yyyy-mm-dd")
@@ -115,8 +115,8 @@ def table_tmdl(t, cols):
         if t == "dim_date" and c == "month_name":
             out.append("\t\tsortByColumn: month")
         out += ["", "\t\tannotation SummarizationSetBy = Automatic", ""]
-    sql = f"SELECT {', '.join(c for c, _ in cols)} FROM {DB}.{t}"
-    out += [f"\tpartition {t} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
+    sql = f"SELECT {', '.join(c for c, _ in cols)} FROM {DB}.{t}"  # the query Power BI sends to Athena
+    out += [f"\tpartition {t} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",  # import mode: data is copied in on Refresh
             f'\t\t\t\t    Source = Odbc.Query("{CONN}", "{sql}")', "\t\t\t\tin", "\t\t\t\t    Source", "",
             "\tannotation PBI_ResultType = Table", ""]
     return "\n".join(out)
@@ -137,7 +137,7 @@ def lit(v):
     return {"expr": {"Literal": {"Value": v}}}
 
 
-def visual(name, x, y, w, h, z, vtype, query, title=None):
+def visual(name, x, y, w, h, z, vtype, query, title=None):  # one visual's JSON (PBIR format)
     v = {"visualType": vtype, "query": {"queryState": query}, "drillFilterOtherVisuals": True}
     if vtype.endswith("Chart"):
         v["objects"] = {"labels": [{"properties": {"show": lit("true")}}]}
@@ -147,22 +147,22 @@ def visual(name, x, y, w, h, z, vtype, query, title=None):
             "name": name, "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z}, "visual": v}
 
 
-def card(name, x, y, w, h, z, measures):
+def card(name, x, y, w, h, z, measures):  # KPI card with one or more measures
     return visual(name, x, y, w, h, z, "cardVisual", {"Data": {"projections": [proj("Measure", t, m) for t, m in measures]}})
 
 
-def chart(name, x, y, w, h, z, vtype, cat, val, title):
+def chart(name, x, y, w, h, z, vtype, cat, val, title):  # bar/column chart: category + measure(s)
     vals = val if isinstance(val, list) else [val]  # several measures = one series each
     return visual(name, x, y, w, h, z, vtype, {"Category": {"projections": [proj("Column", *cat, active=True)]},
                                                "Y": {"projections": [proj("Measure", *v) for v in vals]}}, title)
 
 
-def table_visual(name, x, y, w, h, z, cols, title):
+def table_visual(name, x, y, w, h, z, cols, title):  # plain table visual
     return visual(name, x, y, w, h, z, "tableEx", {"Values": {"projections": [proj(k, t, c) for k, t, c in cols]}}, title)
 
 
 FP, FS = "fact_production", "fact_sales"
-PAGES = [
+PAGES = [  # the 4 report pages and their visuals
     ("overview", "Overview", [
         card("kpiprod", 20, 20, 1240, 130, 1, [(FP, "Production Volume"), (FP, "Avg Manufacturing Hours"), (FP, "First Pass Yield %"),
                                                  (FP, "Defects per 100 Vehicles"), (FP, "Rework Hours per Vehicle")]),
@@ -226,10 +226,10 @@ def write(path, data):
     path.write_text(data if isinstance(data, str) else json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def build(ref_theme: Path):
+def build(ref_theme: Path):  # write the whole PBIP project
     rep, sm = HERE / f"{NAME}.Report", HERE / f"{NAME}.SemanticModel"
     for d in (rep, sm):
-        shutil.rmtree(d, ignore_errors=True)
+        shutil.rmtree(d, ignore_errors=True)  # start clean (this also deletes the Power BI cache)
     write(HERE / f"{NAME}.pbip", {"$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
                                   "version": "1.0", "artifacts": [{"report": {"path": f"{NAME}.Report"}}],
                                   "settings": {"enableAutoRecovery": True}})

@@ -1,7 +1,7 @@
 // ABC Motors team deck: intro, 2 slides per member (1-5), summary and future scope. Notes = what each member says.
 const fs = require("fs");
 const path = require("path");
-const pptxgen = require("pptxgenjs");
+const pptxgen = require("pptxgenjs");  // slide library
 const React = require("react");
 const ReactDOMServer = require("react-dom/server");
 const sharp = require("sharp");
@@ -10,7 +10,7 @@ const { applyTheme } = require(path.join(process.env.PPTX_SKILL, "scripts", "app
 
 const OUT = process.argv[2];
 
-const THEME = {
+const THEME = {  // deck colours and fonts
   name: "ABC Motors", headFontFace: "Calibri", bodyFontFace: "Calibri",
   colors: { dk1: "1B1F24", lt1: "FFFFFF", dk2: "1F2A36", lt2: "F2F4F7", accent1: "C8102E", accent2: "2F6F8F",
             accent3: "C98A12", accent4: "2E7D4F", accent5: "5F6B7A", accent6: "A7B0BC", hlink: "2F6F8F", folHlink: "5F6B7A" },
@@ -86,13 +86,13 @@ const MEMBERS = [
   ["Member 4", "AWS cloud platform", AMBER],
   ["Member 5", "Power BI & KPIs", C.text2],
 ];
-function slide(master, section, title, notes) {
+function slide(master, section, title, notes) {  // new slide with its speaker notes
   const s = pres.addSlide({ masterName: master, sectionTitle: section });
   s.addText(title, { placeholder: "title" });
   s.addNotes(notes);
   return s;
 }
-function memberSlide(m, title, notes) {
+function memberSlide(m, title, notes) {  // slide owned by one team member
   const [who, role, color] = MEMBERS[m - 1];
   const s = slide("CONTENT", `${who} · ${role}`, title, `${who} (${role})\n\n${notes}`);
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 9.55, y: 0.42, w: 3.15, h: 0.46, rectRadius: 0.23, fill: { color }, line: { color }, objectName: name("member") });
@@ -420,7 +420,7 @@ function statCard(s, x, y, w, h, big, label, color, bigSize = 30) {
   await iconCircle(s, fa.FaCar, 0.7, 0.55, 0.8);
   teamCards(s);
 
-  await pres.writeFile({ fileName: OUT });
+  await pres.writeFile({ fileName: OUT });  // save the .pptx
   await applyTheme(OUT, THEME);
   console.log("wrote", OUT);
 })();

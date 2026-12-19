@@ -23,7 +23,7 @@ def m(n):
     return f"{MEMBERS[n]} ({ROLE[n]})"
 
 
-def table(head, rows, cls=""):
+def table(head, rows, cls=""):  # HTML table; status words get their colour
     h = "".join(f"<th>{html.escape(c)}</th>" for c in head)
     body = ""
     for r in rows:
@@ -40,7 +40,7 @@ def ul(items):
     return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
 
 
-def flow(steps):
+def flow(steps):  # the architecture boxes and arrows
     out = []
     for i, (t, s) in enumerate(steps):
         out.append(f'<div class="box"><b>{t}</b><span>{s}</span></div>')
@@ -314,7 +314,7 @@ pre { background: #f2f4f7; padding: 8px; font-size: 9pt; }
 """
 
 
-def main():
+def main():  # write the HTML, then print it to PDF with Edge
     out = SRC / "judge_guide.html"
     out.write_text(f"<!doctype html><html><head><meta charset='utf-8'><title>ABC Motors judge guide</title><style>{CSS}</style>"
                    f"</head><body>{''.join(S)}</body></html>", encoding="utf-8")
