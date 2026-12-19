@@ -1,0 +1,57 @@
+# Source-to-target lineage for the ABC Motors warehouse. Update this file in the same change as any new
+# column, rule or table. Every row in the warehouse also carries _batch_id (and bronze: _source_file,
+# _row_num, _ingest_ts), so any gold number can be traced back to the file and line it came from.
+
+sources:   # organisers' files in data/landing/<DAY>/, seeds in data/reference/
+  calendar:              {file: calendar.csv, type: full snapshot, key: [date_key]}
+  plant_master:          {file: plant_master.csv, type: full snapshot, key: [plant_code]}
+  dealer_master:         {file: dealer_master.csv, type: full snapshot, key: [dealer_code]}
+  model_catalog:         {file: model_catalog.csv, type: full snapshot, key: [model_code]}
+  vehicle_master:        {file: vehicle_master.csv, type: full snapshot, key: [vin]}
+  production_orders_cdc: {file: production_orders_cdc.csv, type: "DAY1 snapshot (loaded as inserts)", key: [production_order_id, vin]}
+  production_changes:    {file: "fact_production_<day>_incremental.csv", type: "CDC after-image (INSERT/UPDATE/DELETE + change_timestamp)", key: [production_order_id, vin]}
+  dealer_sales:          {file: dealer_sales.csv, type: "DAY1 snapshot (loaded as inserts)", key: [invoice_id, invoice_line_no]}
+  sales_changes:         {file: "fact_sales_<day>_incremental.csv", type: "CDC after-image (INSERT/UPDATE/DELETE + change_timestamp)", key: [invoice_id, invoice_line_no]}
+  defect_codes:          {file: data/reference/defect_codes.csv, type: "our seed (not supplied): NONE, PAINT", key: [defect_code]}
+  fx_rates:              {file: data/reference/fx_rates.csv, type: "our seed (not supplied): INR = 1", key: [currency]}
+
+flow:
+  - step: bronze
+    code: pipeline/bronze.py
+    reads: landing files
+    writes: "bronze.<source>  (all VARCHAR + _raw_hash, _row_num, _batch_id, _source_file, _ingest_ts)"
+    rules: [batch replaced on re-run, new columns added and logged in audit.schema_change]
+
+  - step: silver
+    code: pipeline/silver.py
+    reads: "bronze.<source> WHERE _batch_id = <batch>"
+    writes: [silver.calendar, silver.vehicle, silver.production_order, silver.production_change, silver.sales_line,
+             silver.plant, silver.dealer, silver.model, silver.defect_code, silver.fx_rate, audit.quarantine]
+    rules: [standardise codes/VIN/timestamps, validate (reason per rejected row), exact-duplicate removal,
+            latest change per key, CDC watermark (older change_ts ignored), MERGE by business key]
+
+  - step: gold
+    code: pipeline/gold.py
+    targets:
+      dim_vehicle:     {from: [silver.vehicle, silver.model], key: vehicle_key, business_key: vin}
+      dim_plant:       {from: [silver.plant], key: plant_key, business_key: plant_code}
+      dim_dealer:      {from: [silver.dealer], key: dealer_key, business_key: dealer_code}
+      dim_defect:      {from: [silver.defect_code], key: defect_key, business_key: defect_code, special: {0: No Defect, -1: Unknown}}
+      dim_date:        {from: [silver.calendar], key: date_key (yyyymmdd)}
+      fact_production: {from: [silver.production_change (after-image wins; tombstone removes), silver.production_order (COMPLETED, no after-image)],
+                        grain: production order x VIN, derived: [is_inspected, primary_defect_key, cycle_time_hours]}
+      fact_sales:      {from: [silver.sales_line (not deleted), silver.fx_rate], grain: invoice line x VIN,
+                        derived: [amounts in INR, net_sales_amount = gross - discount]}
+    rules: [unknown member -> key -1, re-pointed on later runs, MERGE insert/update/delete on grain key]
+
+  - step: kpis
+    code: sql/kpi_views.sql
+    writes: [gold.v_kpi_summary, gold.v_kpi_production, gold.v_kpi_sales, gold.v_lead_time, gold.v_inventory_aging]
+
+  - step: reconcile
+    code: pipeline/audit.py
+    writes: [audit.reconciliation (file = bronze = duplicates + rejected + valid), audit.gold_reconciliation (silver vs gold counts and INR totals)]
+
+  - step: publish
+    code: pipeline/export.py
+    writes: ["output/gold/<table>/<table>.parquet", "output/kpi/*.csv", "output/audit/*.csv", output/run_report.html, output/athena_ddl.sql]
