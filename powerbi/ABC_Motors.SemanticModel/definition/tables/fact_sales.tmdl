@@ -1,0 +1,128 @@
+table fact_sales
+	lineageTag: 58b365d4-43e5-55b7-870d-428b47607844
+
+	measure 'Vehicles Sold' = SUM ( fact_sales[units_sold] )
+		formatString: #,0
+		lineageTag: 836c7e4c-625f-5eff-b665-747fd3a75db8
+
+	measure 'Net Revenue INR' = SUM ( fact_sales[net_sales_amount] )
+		formatString: ₹#,0
+		lineageTag: 74246ae8-39f4-5344-b7ce-5690abee6459
+
+	measure 'Avg Selling Price INR' = DIVIDE ( CALCULATE ( SUM ( fact_sales[net_sales_amount] ), fact_sales[units_sold] > 0 ), CALCULATE ( SUM ( fact_sales[units_sold] ), fact_sales[units_sold] > 0 ) )
+		formatString: ₹#,0
+		lineageTag: be2f4994-a530-5cd5-bca1-76f9644329d6
+
+	measure 'Discount Rate %' = DIVIDE ( SUM ( fact_sales[discount_amount] ), SUM ( fact_sales[gross_amount] ) )
+		formatString: 0.00%
+		lineageTag: c2b97efc-f1dd-5d52-9266-b79ce8f9f952
+
+	column invoice_id
+		dataType: string
+		lineageTag: 5e41f755-e41f-527a-80d9-8131e06b5ce1
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_no
+		dataType: int64
+		lineageTag: 9859d0b3-4bf5-5dce-a7f1-23ed0a8054a0
+		summarizeBy: none
+		sourceColumn: line_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 1510bf56-2b93-5092-8d27-6018cba9077b
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_key
+		dataType: int64
+		isHidden
+		lineageTag: 8908a60b-12c9-5b30-b28d-83507947833e
+		summarizeBy: none
+		sourceColumn: vehicle_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column dealer_key
+		dataType: int64
+		isHidden
+		lineageTag: c6779475-87a1-532c-a38e-86d6236b3f3e
+		summarizeBy: none
+		sourceColumn: dealer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: int64
+		lineageTag: 2706a5fd-a8d3-5177-9c87-06e814177f19
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_amount
+		dataType: double
+		lineageTag: 9b06b0dd-fb6b-5415-a6dd-1bd71b019c4b
+		summarizeBy: sum
+		sourceColumn: gross_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 35800255-dd3b-5b92-9e97-76939d6f4244
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_sales_amount
+		dataType: double
+		lineageTag: a5f6ccd2-7657-560b-b159-a4601ba57d48
+		summarizeBy: sum
+		sourceColumn: net_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column source_currency
+		dataType: string
+		lineageTag: 149efd15-255a-5776-ba09-44b6da729e0e
+		summarizeBy: none
+		sourceColumn: source_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column fx_rate_to_inr
+		dataType: double
+		lineageTag: 3c172642-13b2-5279-8b9b-ae45381bb9fb
+		summarizeBy: sum
+		sourceColumn: fx_rate_to_inr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT invoice_id, line_no, date_key, vehicle_key, dealer_key, units_sold, gross_amount, discount_amount, net_sales_amount, source_currency, fx_rate_to_inr FROM abc_motors_dw.fact_sales")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

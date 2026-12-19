@@ -1,0 +1,214 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "srcchecks",
+  "position": {
+    "x": 20,
+    "y": 440,
+    "z": 4,
+    "height": 260,
+    "width": 860,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "batch_id"
+                }
+              },
+              "queryRef": "reconciliation.batch_id",
+              "nativeQueryRef": "batch_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "source"
+                }
+              },
+              "queryRef": "reconciliation.source",
+              "nativeQueryRef": "source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "file_rows"
+                }
+              },
+              "queryRef": "reconciliation.file_rows",
+              "nativeQueryRef": "file_rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "valid"
+                }
+              },
+              "queryRef": "reconciliation.valid",
+              "nativeQueryRef": "valid"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "rejected"
+                }
+              },
+              "queryRef": "reconciliation.rejected",
+              "nativeQueryRef": "rejected"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "duplicates"
+                }
+              },
+              "queryRef": "reconciliation.duplicates",
+              "nativeQueryRef": "duplicates"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "inserted"
+                }
+              },
+              "queryRef": "reconciliation.inserted",
+              "nativeQueryRef": "inserted"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "updated"
+                }
+              },
+              "queryRef": "reconciliation.updated",
+              "nativeQueryRef": "updated"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "deleted"
+                }
+              },
+              "queryRef": "reconciliation.deleted",
+              "nativeQueryRef": "deleted"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "stale"
+                }
+              },
+              "queryRef": "reconciliation.stale",
+              "nativeQueryRef": "stale"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "reconciliation.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reconciliation"
+                    }
+                  },
+                  "Property": "loaded_at"
+                }
+              },
+              "queryRef": "reconciliation.loaded_at",
+              "nativeQueryRef": "loaded_at"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Source-to-silver reconciliation (one row per run and source)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

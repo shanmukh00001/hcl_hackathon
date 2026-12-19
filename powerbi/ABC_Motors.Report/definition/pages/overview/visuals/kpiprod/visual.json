@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "kpiprod",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 1,
+    "height": 130,
+    "width": 1240,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "Production Volume"
+                }
+              },
+              "queryRef": "fact_production.Production Volume",
+              "nativeQueryRef": "Production Volume"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "Avg Manufacturing Hours"
+                }
+              },
+              "queryRef": "fact_production.Avg Manufacturing Hours",
+              "nativeQueryRef": "Avg Manufacturing Hours"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "First Pass Yield %"
+                }
+              },
+              "queryRef": "fact_production.First Pass Yield %",
+              "nativeQueryRef": "First Pass Yield %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "Defects per 100 Vehicles"
+                }
+              },
+              "queryRef": "fact_production.Defects per 100 Vehicles",
+              "nativeQueryRef": "Defects per 100 Vehicles"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "Rework Hours per Vehicle"
+                }
+              },
+              "queryRef": "fact_production.Rework Hours per Vehicle",
+              "nativeQueryRef": "Rework Hours per Vehicle"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

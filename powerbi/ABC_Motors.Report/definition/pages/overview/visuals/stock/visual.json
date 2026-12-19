@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "stock",
+  "position": {
+    "x": 860,
+    "y": 315,
+    "z": 5,
+    "height": 120,
+    "width": 400,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_inventory_aging"
+                    }
+                  },
+                  "Property": "Vehicles in Stock"
+                }
+              },
+              "queryRef": "v_inventory_aging.Vehicles in Stock",
+              "nativeQueryRef": "Vehicles in Stock"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "Inspected Orders"
+                }
+              },
+              "queryRef": "fact_production.Inspected Orders",
+              "nativeQueryRef": "Inspected Orders"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

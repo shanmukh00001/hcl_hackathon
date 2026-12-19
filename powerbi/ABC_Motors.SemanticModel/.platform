@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ABC_Motors"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8297f2f8-3148-5a18-b9eb-c975e8e7fd23"
+  }
+}

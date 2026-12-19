@@ -1,0 +1,36 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["dim_date", "dim_vehicle", "dim_plant", "dim_dealer", "dim_defect", "fact_production", "fact_sales", "v_lead_time", "v_inventory_aging", "reconciliation", "gold_reconciliation", "watermark"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+ref table dim_date
+ref table dim_vehicle
+ref table dim_plant
+ref table dim_dealer
+ref table dim_defect
+ref table fact_production
+ref table fact_sales
+ref table v_lead_time
+ref table v_inventory_aging
+ref table reconciliation
+ref table gold_reconciliation
+ref table watermark
+ref table DateTableTemplate_fe0a04af-d76b-435b-9103-6c5d00d79a90
+ref table LocalDateTable_b7accbd3-81a0-4be6-8ff9-f498929d4b62
+ref table LocalDateTable_a802d820-dfdf-4d9f-b145-17f3948a2f62
+ref table LocalDateTable_1415c041-054c-4009-86b0-66fa828d1ab2
+ref table LocalDateTable_da45396f-770f-49b4-bb94-013c61a8ba29
+ref table LocalDateTable_3d4ce02a-9b83-4034-bd3b-fcafe14efb3b
+ref table LocalDateTable_df57408f-2963-42db-9eca-0532b177d3a6
+ref table LocalDateTable_b3cfa8db-1330-4fa1-b543-80c047ae5fa2
+ref table LocalDateTable_47fbb74b-8c5e-406c-8791-7181488aa9e2
+

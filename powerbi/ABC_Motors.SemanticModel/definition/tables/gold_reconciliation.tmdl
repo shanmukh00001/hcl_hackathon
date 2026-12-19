@@ -1,0 +1,61 @@
+table gold_reconciliation
+	lineageTag: a811a77c-822c-5e92-b1fb-cacfc2597f91
+
+	measure 'Gold Checks' = COUNTROWS ( gold_reconciliation )
+		formatString: #,0
+		lineageTag: 849f50ef-fd50-5fe7-a097-26c0ab8dfb44
+
+	measure 'Gold Checks Failed' = CALCULATE ( COUNTROWS ( gold_reconciliation ), gold_reconciliation[status] <> "PASS" ) + 0
+		formatString: #,0
+		lineageTag: 6bb58bd5-553c-5666-9569-c32e8d8f4f0d
+
+	column batch_id
+		dataType: string
+		lineageTag: 6dd9bc90-8130-513f-bbdd-b7449ccc4803
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column check_name
+		dataType: string
+		lineageTag: 416c04ca-c714-5fea-8862-cf65ffdeed67
+		summarizeBy: none
+		sourceColumn: check_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected
+		dataType: double
+		lineageTag: e46e52c6-3447-51c6-8d67-0f34a6cc878d
+		summarizeBy: sum
+		sourceColumn: expected
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: double
+		lineageTag: 38cc76a4-c309-5143-a87a-05ad518565cd
+		summarizeBy: sum
+		sourceColumn: actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: bd56dd10-e297-59bd-9997-e1ed3b08f9fc
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_reconciliation = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT batch_id, check_name, expected, actual, status FROM abc_motors_dw.gold_reconciliation")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

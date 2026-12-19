@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "wm",
+  "position": {
+    "x": 900,
+    "y": 440,
+    "z": 5,
+    "height": 260,
+    "width": 360,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "watermark"
+                    }
+                  },
+                  "Property": "source"
+                }
+              },
+              "queryRef": "watermark.source",
+              "nativeQueryRef": "source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "watermark"
+                    }
+                  },
+                  "Property": "last_batch_id"
+                }
+              },
+              "queryRef": "watermark.last_batch_id",
+              "nativeQueryRef": "last_batch_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "watermark"
+                    }
+                  },
+                  "Property": "max_change_ts"
+                }
+              },
+              "queryRef": "watermark.max_change_ts",
+              "nativeQueryRef": "max_change_ts"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Incremental watermarks'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,69 @@
+table dim_plant
+	lineageTag: de32da69-8c96-56e9-9243-76bb7ef1ec3d
+
+	column plant_key
+		dataType: int64
+		lineageTag: 707fbf47-6063-57b9-ae5f-127e0d7a7087
+		summarizeBy: none
+		sourceColumn: plant_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column plant_code
+		dataType: string
+		lineageTag: fe9d6eac-dabb-5512-a2a3-094aa9ab2ea3
+		summarizeBy: none
+		sourceColumn: plant_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column plant_name
+		dataType: string
+		lineageTag: b0f0cbaa-ef33-564f-b9a1-75207b2542a0
+		summarizeBy: none
+		sourceColumn: plant_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 681788f3-5219-5d82-9722-aa82e066e114
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: e55df4cd-fa31-563f-b088-0cd8dd640958
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 23a63bb9-15bb-5fff-b48e-a16e65bab045
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity
+		dataType: int64
+		lineageTag: c79d40f6-aa95-527f-bc0a-a6507a83f8ae
+		summarizeBy: none
+		sourceColumn: capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_plant = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT plant_key, plant_code, plant_name, city, state, country, capacity FROM abc_motors_dw.dim_plant")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

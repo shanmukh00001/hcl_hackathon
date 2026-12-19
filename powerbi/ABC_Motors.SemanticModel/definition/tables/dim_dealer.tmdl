@@ -1,0 +1,61 @@
+table dim_dealer
+	lineageTag: 5fca769a-c6f8-5ec2-98f8-5baf9135091f
+
+	column dealer_key
+		dataType: int64
+		lineageTag: f9dbe496-14c0-505f-9478-b5b16c395113
+		summarizeBy: none
+		sourceColumn: dealer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column dealer_code
+		dataType: string
+		lineageTag: 9d13a16c-190d-5dea-b5a8-41bae664a2b8
+		summarizeBy: none
+		sourceColumn: dealer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column dealer_name
+		dataType: string
+		lineageTag: 286c0856-2722-5621-a473-22887f77c3a7
+		summarizeBy: none
+		sourceColumn: dealer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: a10334b3-0839-5e9c-aec5-6462df9888ac
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 74be3840-0959-52b7-92d9-b86e8ce07ac0
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 422dbdb3-f507-566a-900e-de9c74e1524b
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_dealer = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT dealer_key, dealer_code, dealer_name, region, city, state FROM abc_motors_dw.dim_dealer")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

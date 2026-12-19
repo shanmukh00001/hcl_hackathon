@@ -1,0 +1,102 @@
+table dim_date
+	lineageTag: bf36db5d-53b2-5bef-b148-bd055e1c69d7
+
+	column date_key
+		dataType: int64
+		lineageTag: 817e2ef3-8e9e-5f60-9e78-020d13619d35
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 72c87a7d-8aab-5d5c-b99f-35ee09bc23dd
+		summarizeBy: none
+		sourceColumn: full_date
+
+		variation Variation
+			isDefault
+			relationship: 6d991b6c-39ec-410c-a1df-1e961679d2af
+			defaultHierarchy: LocalDateTable_b7accbd3-81a0-4be6-8ff9-f498929d4b62.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day
+		dataType: int64
+		lineageTag: 97f56516-1754-59bf-a0e8-f9516c830417
+		summarizeBy: sum
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		lineageTag: ddb0156c-9703-5548-9648-371f7b21ba0a
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: ed6882bd-6f3d-5b89-81b7-70179bcb236d
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		lineageTag: 10f507c3-eb5a-5e0c-bf42-ee232f1d6cd2
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: 219f3d6a-041d-5f92-b7a6-c6ec32cfb43b
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column week
+		dataType: int64
+		lineageTag: 0a45ebe3-e866-5ee7-97bf-0fdce42c98e8
+		summarizeBy: sum
+		sourceColumn: week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: bcbe2474-48b7-526c-9884-fc60c673ec07
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 2babc744-0468-5466-a07a-c2a2900bf32d
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("dsn=Athena_HCL;S3OutputLocation=s3://abc-motors-dw-632715758784/athena-results/", "SELECT date_key, full_date, day, month, month_name, quarter, year, week, day_name, is_weekend FROM abc_motors_dw.dim_date")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "prodtable",
+  "position": {
+    "x": 20,
+    "y": 370,
+    "z": 3,
+    "height": 330,
+    "width": 1240,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "production_order_id"
+                }
+              },
+              "queryRef": "fact_production.production_order_id",
+              "nativeQueryRef": "production_order_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "vin"
+                }
+              },
+              "queryRef": "fact_production.vin",
+              "nativeQueryRef": "vin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_plant"
+                    }
+                  },
+                  "Property": "plant_name"
+                }
+              },
+              "queryRef": "dim_plant.plant_name",
+              "nativeQueryRef": "plant_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_defect"
+                    }
+                  },
+                  "Property": "defect_description"
+                }
+              },
+              "queryRef": "dim_defect.defect_description",
+              "nativeQueryRef": "defect_description"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "units_produced"
+                }
+              },
+              "queryRef": "fact_production.units_produced",
+              "nativeQueryRef": "units_produced"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "actual_hours"
+                }
+              },
+              "queryRef": "fact_production.actual_hours",
+              "nativeQueryRef": "actual_hours"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "rework_hours"
+                }
+              },
+              "queryRef": "fact_production.rework_hours",
+              "nativeQueryRef": "rework_hours"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "defect_count"
+                }
+              },
+              "queryRef": "fact_production.defect_count",
+              "nativeQueryRef": "defect_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_production"
+                    }
+                  },
+                  "Property": "is_inspected"
+                }
+              },
+              "queryRef": "fact_production.is_inspected",
+              "nativeQueryRef": "is_inspected"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Production orders (quality KPIs use inspected orders only)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

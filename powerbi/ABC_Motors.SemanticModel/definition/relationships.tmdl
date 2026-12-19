@@ -1,0 +1,68 @@
+relationship 6f3e75e9-8422-567c-a96a-d20bdc13c4f8
+	fromColumn: fact_production.date_key
+	toColumn: dim_date.date_key
+
+relationship d354ac5e-a120-5c1f-bb41-498ade475f79
+	fromColumn: fact_production.vehicle_key
+	toColumn: dim_vehicle.vehicle_key
+
+relationship 04eca11a-bbcd-5615-8818-e04241714d47
+	fromColumn: fact_production.plant_key
+	toColumn: dim_plant.plant_key
+
+relationship 1d280acc-29fa-50c0-b137-eb393c1377da
+	fromColumn: fact_production.primary_defect_key
+	toColumn: dim_defect.defect_key
+
+relationship 3d92318c-bcc9-54b6-9d56-ef153012941e
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship a8808c18-eeda-558e-a0c2-f6866be61d52
+	fromColumn: fact_sales.vehicle_key
+	toColumn: dim_vehicle.vehicle_key
+
+relationship 8fe18560-9c4b-5218-ab71-3bc2a742597a
+	fromColumn: fact_sales.dealer_key
+	toColumn: dim_dealer.dealer_key
+
+relationship 6d991b6c-39ec-410c-a1df-1e961679d2af
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.full_date
+	toColumn: LocalDateTable_b7accbd3-81a0-4be6-8ff9-f498929d4b62.Date
+
+relationship f38eca3b-a9e1-4a0f-9e3b-b1dd087c3ce7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_lead_time.completion_date
+	toColumn: LocalDateTable_a802d820-dfdf-4d9f-b145-17f3948a2f62.Date
+
+relationship f6eab091-817a-455e-b53b-0c490ef09855
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_lead_time.first_invoice_date
+	toColumn: LocalDateTable_1415c041-054c-4009-86b0-66fa828d1ab2.Date
+
+relationship 74895a6c-21cf-4c9d-a585-03170e390d07
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_inventory_aging.completion_date
+	toColumn: LocalDateTable_da45396f-770f-49b4-bb94-013c61a8ba29.Date
+
+relationship dace1c46-d030-4180-8f2c-86894414a64c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: v_inventory_aging.as_of_date
+	toColumn: LocalDateTable_3d4ce02a-9b83-4034-bd3b-fcafe14efb3b.Date
+
+relationship 76fcfc78-6a35-4e7c-ab16-583a4f8f48f1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: reconciliation.loaded_at
+	toColumn: LocalDateTable_df57408f-2963-42db-9eca-0532b177d3a6.Date
+
+relationship 794ca52a-82f0-4f00-b3cd-d768161bdb9e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: watermark.max_change_ts
+	toColumn: LocalDateTable_b3cfa8db-1330-4fa1-b543-80c047ae5fa2.Date
+
+relationship 8b3ee054-00ed-4e07-bfca-5ed1df06c14f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: watermark.updated_at
+	toColumn: LocalDateTable_47fbb74b-8c5e-406c-8791-7181488aa9e2.Date
+
